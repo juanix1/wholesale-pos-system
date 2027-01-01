@@ -35,3 +35,10 @@ Order pricing is now resolved on the server from active customer-specific or gen
 ## Warehouse receiving
 
 `POST /api/receive-stock` records positive receipt movements after checking that the product and warehouse belong to the signed-in organisation. Owners and storekeepers may receive stock. Reservation, picking, dispatch and delivery confirmation remain outstanding; the endpoint is not yet connected to a receiving UI or browser-tested.
+
+
+## Warehouse receiving interface
+- Owners and storekeepers can record incoming stock against a warehouse and product from the live tenant-scoped options.
+- The UI posts to `POST /api/receive-stock`, which records a positive inventory movement after verifying product, warehouse and organisation ownership.
+- The wholesale overview now fails closed for multiple organisation memberships pending a membership selector.
+- Stock reservations, picking, dispatch, delivery proof and customer credit checks remain future workflow stages.
