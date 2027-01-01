@@ -5,17 +5,19 @@ import { readdir, readFile } from "node:fs/promises";
 const apiDir = new URL("../api/", import.meta.url);
 const publicRoutes = new Set(["me.ts", "create-workspace.ts", "health.ts", "public-menu.ts", "submit-qr-order.ts"]);
 
-test("every protected API requires and verifies the selected workspace", async () => {
+test("every protected API verifies identity and the selected workspace", async () => {
   const entries = await readdir(apiDir, { withFileTypes: true });
   const protectedRoutes = entries.filter(entry => entry.isFile() && entry.name.endsWith(".ts") && !publicRoutes.has(entry.name));
   assert.ok(protectedRoutes.length > 0, "protected API routes should be present");
   for (const route of protectedRoutes) {
     const source = await readFile(new URL(route.name, apiDir), "utf8");
     const handlerParam = source.match(/function handler\((\w+):\s*any,\s*\w+:\s*any\)/)?.[1];
-    assert.ok(handlerParam, `${route.name} must declare a request handler parameter`);
+    assert.ok(handlerParam, `${route.name} must declare a typed request handler`);
     assert.ok(source.includes(`${handlerParam}.headers["x-workspace-id"]`), `${route.name} must read the selected workspace from its handler request`);
-    assert.match(source, /selectedWorkspaceId/, `${route.name} must validate the selected workspace`);
+    assert.match(source, /jwtVerify\(/, `${route.name} must verify the bearer token`);
+    assert.match(source, /selectedWorkspaceId/, `${route.name} must require a selected workspace`);
     assert.match(source, /public\.memberships/, `${route.name} must verify workspace membership`);
     assert.match(source, /(?:organisation_id|workspace_id)\s*=\s*\$\{selectedWorkspaceId\}/, `${route.name} must scope membership lookup to the selected workspace`);
+    assert.match(source, /(?:memberships|\bm|membership)\.length\s*!==\s*1/, `${route.name} must fail closed unless exactly one membership matches`);
   }
 });
