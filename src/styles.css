@@ -12,3 +12,9 @@
 .quick-create .form-feedback{grid-column:1/-1;margin:0;color:#4b6251;font-size:13px}
 @media(max-width:760px){.quick-create form{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.quick-create{padding:15px}.quick-create form{grid-template-columns:1fr}}
+
+
+.workspace-switcher{display:grid;gap:7px;margin:18px 0 14px;padding:12px;border:1px solid rgba(148,163,184,.22);border-radius:12px;background:rgba(15,23,42,.035)}
+.workspace-switcher label{font-size:10px;letter-spacing:.12em;font-weight:750;opacity:.68}
+.workspace-switcher select{width:100%;min-width:0;padding:9px 10px;border:1px solid rgba(100,116,139,.35);border-radius:8px;background:var(--paper,#fff);color:inherit;font:inherit;font-size:12px;outline-offset:2px}
+.workspace-switcher select:focus-visible{outline:2px solid var(--accent,#2563eb)}
