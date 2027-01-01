@@ -24,7 +24,7 @@ export default async function handler(request: any, response: any) {
   } catch {
     return response.status(401).json({ error: "Session is invalid or expired." });
   }
-  const selectedWorkspaceId = typeof request.headers["x-workspace-id"] === "string" ? request.headers["x-workspace-id"] : "";
+  const selectedWorkspaceId = typeof req.headers["x-workspace-id"] === "string" ? req.headers["x-workspace-id"] : "";
   if (!selectedWorkspaceId) return response.status(400).json({ error: "Select an active workspace." });
   try {
     const sql = neon(databaseUrl);
