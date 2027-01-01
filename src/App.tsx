@@ -88,7 +88,7 @@ export default function App(){
    const result=await fetch("/api/create-workspace",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token,"x-workspace-id":selectedWorkspaceId},body:JSON.stringify({name:workspaceName})});
    const body=await result.json();
    if(!result.ok)throw new Error(body.error||"Workspace setup failed.");
-   setWorkspaceAccess(true);setWorkspaceMessage("Workspace created successfully.");
+   const refreshedToken=await authClient.token();const membershipResponse=await fetch("/api/me",{headers:{Authorization:"Bearer "+refreshedToken.data?.token}});const membershipBody=await membershipResponse.json();if(!membershipResponse.ok)throw new Error(membershipBody.error||"Workspace was created but membership could not be refreshed.");const available=Array.isArray(membershipBody.memberships)?membershipBody.memberships.filter((m:any)=>typeof m.scope_id==="string"&&typeof m.workspace_name==="string"):[];setWorkspaces(available);setSelectedWorkspaceId(available[0]?.scope_id??"");setWorkspaceAccess(available.length>0);setWorkspaceMessage("Workspace created successfully.");
   }catch(error){setWorkspaceMessage(error instanceof Error?error.message:"Workspace setup failed.");}
   finally{setWorkspaceBusy(false);}
  }
