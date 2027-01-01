@@ -12,7 +12,8 @@ export default async function handler(req:any,res:any){
  const id=typeof req.body?.order_id==="string"?req.body.order_id:"";
  if(!/^[0-9a-f-]{36}$/i.test(id))return res.status(400).json({error:"Choose a valid sales order."});
  try{
-  const sql=neon(databaseUrl),m=await sql`SELECT organisation_id,role FROM public.memberships WHERE auth_user_id=${userId} LIMIT 2`;
+  const selectedWorkspaceId=typeof request.headers["x-workspace-id"]==="string"?request.headers["x-workspace-id"]:"";if(!selectedWorkspaceId)return res.status(400).json({error:"Select an active workspace."});
+  const sql=neon(databaseUrl),m=await sql`SELECT organisation_id,role FROM public.memberships WHERE auth_user_id=${userId} AND organisation_id=${selectedWorkspaceId} LIMIT 2`;
   if(m.length!==1)return res.status(m.length?409:403).json({error:m.length?"Select a workspace before continuing.":"Workspace membership required."});
   if(!["owner","sales"].includes(m[0].role))return res.status(403).json({error:"Your role cannot confirm sales orders."});
   const rows=await sql`UPDATE public.sales_orders SET status='confirmed' WHERE id=${id} AND organisation_id=${m[0].organisation_id} AND status='draft' AND EXISTS(SELECT 1 FROM public.order_lines l WHERE l.order_id=sales_orders.id) RETURNING id,order_number,status,total`;
