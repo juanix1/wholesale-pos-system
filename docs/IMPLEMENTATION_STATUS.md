@@ -58,3 +58,7 @@ Order pricing is now resolved on the server from active customer-specific or gen
 - Latest changes are committed on `development`; Vercel preview deployment is blocked by the daily deployment quota, so this revision is not yet browser-verified.
 
 - Dispatch stock checks now lock each distinct product exactly once, aggregate repeated order lines by product for availability, and verify the selected warehouse belongs to the same organisation. The updated CTE passed another non-executing EXPLAIN check.
+
+
+## Latest development build verification (1 January 2027)
+- After dispatch safeguards, `npm install --no-audit --no-fund` and `npm run build` passed in a Node 22 sandbox. This confirms frontend compilation and bundling only.
