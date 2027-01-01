@@ -56,3 +56,5 @@ Order pricing is now resolved on the server from active customer-specific or gen
 - The workspace overview now exposes draft/confirmed orders and the UI provides Confirm and Dispatch actions.
 - Non-executing PostgreSQL EXPLAIN succeeded for the dispatch CTE. This is a query-plan/syntax check, not a live stock movement test. Partial dispatch, picking, delivery proof and credit checks remain outstanding.
 - Latest changes are committed on `development`; Vercel preview deployment is blocked by the daily deployment quota, so this revision is not yet browser-verified.
+
+- Dispatch stock checks now lock each distinct product exactly once, aggregate repeated order lines by product for availability, and verify the selected warehouse belongs to the same organisation. The updated CTE passed another non-executing EXPLAIN check.
