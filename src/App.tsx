@@ -6,9 +6,12 @@ export default function App(){
  const [workspaceLoading,setWorkspaceLoading]=useState(true);
  const [workspaceAccess,setWorkspaceAccess]=useState(false);
  const [workspaceMessage,setWorkspaceMessage]=useState("Checking your workspace access…");
+ const [workspaceName,setWorkspaceName]=useState("");
+ const [workspaceBusy,setWorkspaceBusy]=useState(false);
  useEffect(()=>{
   let cancelled=false;
   async function checkWorkspace(){
+   setWorkspaceLoading(true);setWorkspaceAccess(false);
    if(!session?.user){setWorkspaceLoading(false);setWorkspaceAccess(false);return;}
    try{
     const tokenResult=await authClient.token();
@@ -25,11 +28,24 @@ export default function App(){
   checkWorkspace();
   return ()=>{cancelled=true;};
  },[session?.user?.id]);
+ async function createWorkspace(e:FormEvent){
+  e.preventDefault();setWorkspaceBusy(true);setWorkspaceMessage("");
+  try{
+   const tokenResult=await authClient.token();
+   const token=tokenResult.data?.token;
+   if(!token)throw new Error("Your session could not be verified. Please sign in again.");
+   const result=await fetch("/api/create-workspace",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({name:workspaceName})});
+   const body=await result.json();
+   if(!result.ok)throw new Error(body.error||"Workspace setup failed.");
+   setWorkspaceAccess(true);setWorkspaceMessage("Workspace created successfully.");
+  }catch(error){setWorkspaceMessage(error instanceof Error?error.message:"Workspace setup failed.");}
+  finally{setWorkspaceBusy(false);}
+ }
 
  const [email,setEmail]=useState("");const [password,setPassword]=useState("");const [error,setError]=useState("");const [busy,setBusy]=useState(false);const [active,setActive]=useState<string>(p.nav[0]);
  async function signIn(e:FormEvent){e.preventDefault();setBusy(true);setError("");try{const r=await authClient.signIn.email({email,password});if(r.error)setError(r.error.message||"Sign-in failed.");}catch(x){setError(x instanceof Error?x.message:"Unable to sign in.");}finally{setBusy(false);}}
  if(isPending||workspaceLoading)return <div className="auth-page">Checking secure workspace access…</div>;
- if(session?.user&&!workspaceAccess)return <div className="auth-page"><section className="login"><div className="mark">!</div><small>ACCESS CONTROL</small><h1>Workspace access pending.</h1><p>{workspaceMessage}</p><p className="note">Your account must be invited to an organisation before business records become available. Contact your workspace administrator.</p><button type="button" onClick={()=>authClient.signOut()}>Sign out</button></section></div>;
+ if(session?.user&&!workspaceAccess)return <div className="auth-page"><section className="login"><div className="mark">!</div><small>ACCESS CONTROL</small><h1>Workspace access pending.</h1><p>{workspaceMessage}</p><p className="note">Create your first workspace below, or ask an administrator to invite you to an existing one.</p><button type="button" onClick={()=>authClient.signOut()}>Sign out</button></section></div>;
  if(isPending)return <div className="auth-page">Opening secure workspace…</div>;
  if(!session?.user)return <div className="auth-page"><form className="login" onSubmit={signIn}><div className="mark">{p.brand[0]}</div><small>{p.tag}</small><h1>Welcome back.</h1><p>Sign in to your {p.brand} workspace.</p><label>Email<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required/></label><label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} required/></label>{error&&<div className="error">{error}</div>}<button disabled={busy}>{busy?"Signing in…":"Sign in securely"}</button><small className="note">Workspace access is managed by your administrator.</small></form></div>;
  return <div className="layout" style={{"--accent":p.accent,"--paper":p.bg} as CSSProperties}><aside><div className="identity"><b className="mark">{p.brand[0]}</b><strong>{p.brand}</strong></div><small className="tag">{p.tag}</small><nav>{p.nav.map(n=><button className={active===n?"selected":""} onClick={()=>setActive(n)} key={n}>{n}</button>)}</nav><div className="connection"><i/> Secure workspace</div></aside><main><header><div><small>{p.tag} / WORKSPACE</small><h1>{active}</h1></div><div className="account"><span>{session.user.name||session.user.email}</span><button className="out" onClick={()=>authClient.signOut()}>Sign out</button></div></header><section className="intro"><div><small>OPERATIONS SNAPSHOT</small><h2>{p.headline}</h2><p>Purpose-built tools for the work your team handles every day.</p></div><span className="date">01 JAN 2027 · DEVELOPMENT</span></section><section className="metrics">{p.metrics.map(m=><article key={m[0]}><label>{m[0]}</label><strong>{m[1]}</strong><small>{m[2]}</small></article>)}</section><section className="work"><div className="work-head"><div><small>WORK QUEUE</small><h3>Recent activity</h3></div><span>Illustrative interface data</span></div><div className="scroll"><table><thead><tr><th>REFERENCE</th><th>DETAIL</th><th>VALUE / CONTEXT</th><th>STATUS</th></tr></thead><tbody>{p.records.map((r,i)=><tr key={r[0]}>{r.map((v,j)=><td key={j}>{j===3?<em className={"s s"+i}>{v}</em>:v}</td>)}</tr>)}</tbody></table></div></section><footer>{p.brand} · Development workspace · Operational records will appear when connected</footer></main></div>
