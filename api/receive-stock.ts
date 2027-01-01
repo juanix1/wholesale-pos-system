@@ -12,7 +12,7 @@ export default async function handler(req:any,res:any){
  const warehouseId=typeof req.body?.warehouse_id==="string"?req.body.warehouse_id:"",productId=typeof req.body?.product_id==="string"?req.body.product_id:"",quantity=Number(req.body?.quantity);
  if(!/^[0-9a-f-]{36}$/i.test(warehouseId)||!/^[0-9a-f-]{36}$/i.test(productId)||!Number.isFinite(quantity)||quantity<=0||quantity>100000000)return res.status(400).json({error:"Choose a warehouse, product and positive stock quantity."});
  try{
-  const selectedWorkspaceId=typeof request.headers["x-workspace-id"]==="string"?request.headers["x-workspace-id"]:"";if(!selectedWorkspaceId)return res.status(400).json({error:"Select an active workspace."});
+  const selectedWorkspaceId=typeof req.headers["x-workspace-id"]==="string"?req.headers["x-workspace-id"]:"";if(!selectedWorkspaceId)return res.status(400).json({error:"Select an active workspace."});
   const sql=neon(databaseUrl),m=await sql`SELECT organisation_id,role FROM public.memberships WHERE auth_user_id=${userId} AND organisation_id=${selectedWorkspaceId} LIMIT 2`;
   if(m.length!==1)return res.status(m.length?409:403).json({error:m.length?"Select an organisation before receiving stock.":"Organisation membership required."});
   if(!["owner","storekeeper"].includes(m[0].role))return res.status(403).json({error:"Your role cannot receive stock."});
