@@ -23,7 +23,7 @@ export default function App(){
     const tokenResult=await authClient.token();
     const token=tokenResult.data?.token;
     if(!token)throw new Error("Could not verify your secure session. Please sign in again.");
-    const result=await fetch("/api/me",{headers:{Authorization:"Bearer "+token}});
+    const result=await fetch("/api/me",{headers:{Authorization:"Bearer "+token,"x-workspace-id":selectedWorkspaceId}});
     const body=await result.json();
     if(!result.ok)throw new Error(body.error||"Workspace access is unavailable.");
     if(!cancelled){const available=Array.isArray(body.memberships)?body.memberships.filter((m:any)=>typeof m.scope_id==="string"&&typeof m.workspace_name==="string"):[];setWorkspaces(available);setSelectedWorkspaceId(current=>available.some((m:any)=>m.scope_id===current)?current:(available[0]?.scope_id??""));setWorkspaceAccess(available.length>0);setWorkspaceMessage("Workspace access verified.");}
@@ -43,7 +43,7 @@ export default function App(){
     const tokenResult=await authClient.token();
     const token=tokenResult.data?.token;
     if(!token)throw new Error("Secure session unavailable.");
-    const result=await fetch("/api/overview",{headers:{Authorization:"Bearer "+token}});
+    const result=await fetch("/api/overview",{headers:{Authorization:"Bearer "+token,"x-workspace-id":selectedWorkspaceId}});
     const body=await result.json();
     if(!result.ok)throw new Error(body.error||"Live workspace data is unavailable.");
     if(!cancelled){setOverview({metrics:Array.isArray(body.metrics)?body.metrics:[],records:Array.isArray(body.records)?body.records:[],customers:Array.isArray(body.customers)?body.customers:[],warehouses:Array.isArray(body.warehouses)?body.warehouses:[],products:Array.isArray(body.products)?body.products:[],orders:Array.isArray(body.orders)?body.orders:[]});setOverviewStatus("ready");}
@@ -53,7 +53,7 @@ export default function App(){
   }
   loadOverview();
   return ()=>{cancelled=true;};
- },[workspaceAccess,session?.user?.id]);
+ },[workspaceAccess,selectedWorkspaceId,session?.user?.id]);
  async function createRecord(e:FormEvent<HTMLFormElement>){
   e.preventDefault();
   const form=e.currentTarget;
@@ -65,27 +65,27 @@ export default function App(){
    const payload:any=Object.fromEntries(new FormData(form).entries());
    let endpoint=payload.kind==="sales_order"?"/api/create-sales-order":payload.kind==="receive_stock"?"/api/receive-stock":"/api/create-record";
    if(payload.kind==="sales_order")payload.items=[{product_id:payload.product_id,quantity:Number(payload.quantity),unit:payload.unit}];
-   const result=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify(payload)});
+   const result=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token,"x-workspace-id":selectedWorkspaceId},body:JSON.stringify(payload)});
    const body=await result.json();
    if(!result.ok)throw new Error(body.error||"The record could not be saved.");
    form.reset();
    setCreateMessage("Saved successfully.");
    try{
     const freshToken=await authClient.token();
-    const refreshed=await fetch("/api/overview",{headers:{Authorization:"Bearer "+freshToken.data?.token}});
+    const refreshed=await fetch("/api/overview",{headers:{Authorization:"Bearer "+token,"x-workspace-id":selectedWorkspaceId?.token}});
     if(refreshed.ok){const data=await refreshed.json();setOverview({metrics:Array.isArray(data.metrics)?data.metrics:[],records:Array.isArray(data.records)?data.records:[],customers:Array.isArray(data.customers)?data.customers:[],warehouses:Array.isArray(data.warehouses)?data.warehouses:[],products:Array.isArray(data.products)?data.products:[],orders:Array.isArray(data.orders)?data.orders:[]});setOverviewStatus("ready");}
    }catch{}
   }catch(error){setCreateMessage(error instanceof Error?error.message:"The record could not be saved.");}
   finally{setCreateBusy(false);}
  }
- async function updateOrder(orderId:string,action:"confirm"|"dispatch"){setCreateBusy(true);setCreateMessage("");try{const t=await authClient.token();if(!t.data?.token)throw new Error("Your secure session has expired.");const endpoint=action==="confirm"?"/api/confirm-sales-order":"/api/dispatch-sales-order";const r=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t.data.token},body:JSON.stringify({order_id:orderId})});const b=await r.json();if(!r.ok)throw new Error(b.error||"Order update failed.");const fresh=await authClient.token();const rr=await fetch("/api/overview",{headers:{Authorization:"Bearer "+fresh.data?.token}});if(rr.ok){const d=await rr.json();setOverview({metrics:d.metrics??[],records:d.records??[],customers:d.customers??[],warehouses:d.warehouses??[],products:d.products??[],orders:d.orders??[]});}setCreateMessage(action==="confirm"?"Sales order confirmed.":"Order dispatched and inventory deducted.");}catch(e){setCreateMessage(e instanceof Error?e.message:"Order update failed.");}finally{setCreateBusy(false);}}
+ async function updateOrder(orderId:string,action:"confirm"|"dispatch"){setCreateBusy(true);setCreateMessage("");try{const t=await authClient.token();if(!t.data?.token)throw new Error("Your secure session has expired.");const endpoint=action==="confirm"?"/api/confirm-sales-order":"/api/dispatch-sales-order";const r=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token,"x-workspace-id":selectedWorkspaceId},body:JSON.stringify({order_id:orderId})});const b=await r.json();if(!r.ok)throw new Error(b.error||"Order update failed.");const fresh=await authClient.token();const rr=await fetch("/api/overview",{headers:{Authorization:"Bearer "+token,"x-workspace-id":selectedWorkspaceId?.token}});if(rr.ok){const d=await rr.json();setOverview({metrics:d.metrics??[],records:d.records??[],customers:d.customers??[],warehouses:d.warehouses??[],products:d.products??[],orders:d.orders??[]});}setCreateMessage(action==="confirm"?"Sales order confirmed.":"Order dispatched and inventory deducted.");}catch(e){setCreateMessage(e instanceof Error?e.message:"Order update failed.");}finally{setCreateBusy(false);}}
  async function createWorkspace(e:FormEvent){
   e.preventDefault();setWorkspaceBusy(true);setWorkspaceMessage("");
   try{
    const tokenResult=await authClient.token();
    const token=tokenResult.data?.token;
    if(!token)throw new Error("Your session could not be verified. Please sign in again.");
-   const result=await fetch("/api/create-workspace",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({name:workspaceName})});
+   const result=await fetch("/api/create-workspace",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token,"x-workspace-id":selectedWorkspaceId},body:JSON.stringify({name:workspaceName})});
    const body=await result.json();
    if(!result.ok)throw new Error(body.error||"Workspace setup failed.");
    setWorkspaceAccess(true);setWorkspaceMessage("Workspace created successfully.");
