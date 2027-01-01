@@ -1,0 +1,16 @@
+# First operational implementation
+
+TradeDesk — live dashboard reads customers and sales orders; authorized users can create trade customers. Create endpoint: `POST /api/create-record` (customers). Roles: owner, sales, accounts.
+
+## Shared security controls
+
+- Browser requests carry the signed-in user's Neon Auth bearer token.
+- Server routes verify the token signature and issuer against the project's Neon Auth JWKS.
+- The server resolves the user's membership in the product's own Neon development database.
+- Queries and inserts are scoped to that membership's organisation or workspace.
+- Create routes enforce product-specific membership roles and validate submitted fields.
+- Database credentials remain server-side; no database secret is sent to the browser.
+
+## Verification status
+
+SQL query shapes and insert column sets were checked against the existing development-branch PostgreSQL schemas with non-executing EXPLAIN statements. The newest frontend and API changes still require a successful Vercel preview build and authenticated browser testing before they can be called deployed or end-to-end verified.
