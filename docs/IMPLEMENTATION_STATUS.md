@@ -48,3 +48,11 @@ Order pricing is now resolved on the server from active customer-specific or gen
 - The current development-branch frontend completed its production build in an isolated Node 22 build sandbox.
 - This confirms frontend compilation and bundling only; authenticated browser workflows, API runtime behaviour and provider integrations still require separate verification.
 - The latest source is committed on `development`. A fresh Vercel preview deployment remains subject to the team's daily deployment quota; no new deployment is claimed here.
+
+
+## Order confirmation and dispatch workflow
+- `POST /api/confirm-sales-order` lets owners and sales users confirm a draft order in their organisation.
+- `POST /api/dispatch-sales-order` lets owners and storekeepers dispatch confirmed orders. It locks the order and product rows, aggregates duplicate product lines, checks available warehouse stock, records negative inventory movements and marks the order delivered in one SQL statement.
+- The workspace overview now exposes draft/confirmed orders and the UI provides Confirm and Dispatch actions.
+- Non-executing PostgreSQL EXPLAIN succeeded for the dispatch CTE. This is a query-plan/syntax check, not a live stock movement test. Partial dispatch, picking, delivery proof and credit checks remain outstanding.
+- Latest changes are committed on `development`; Vercel preview deployment is blocked by the daily deployment quota, so this revision is not yet browser-verified.
