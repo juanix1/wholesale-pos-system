@@ -32,10 +32,12 @@ export default async function handler(request: any, response: any) {
     return response.status(401).json({ error: "Session is invalid or expired." });
   }
   const body = request.body && typeof request.body === "object" ? request.body : {};
+  const selectedWorkspaceId = typeof request.headers["x-workspace-id"] === "string" ? request.headers["x-workspace-id"] : "";
+  if (!selectedWorkspaceId) return response.status(400).json({ error: "Select an active workspace." });
   try {
     const sql = neon(databaseUrl);
-    const memberships = await sql`SELECT organisation_id AS scope_id, role FROM public.memberships WHERE auth_user_id = ${userId} ORDER BY id LIMIT 2`;
-    if (memberships.length !== 1) return response.status(memberships.length ? 409 : 403).json({ error: memberships.length ? "Select a single workspace before creating records." : "Workspace membership required." });
+    const memberships = await sql`SELECT organisation_id AS scope_id, role FROM public.memberships WHERE auth_user_id = ${userId} AND organisation_id = ${selectedWorkspaceId} ORDER BY id LIMIT 2`;
+    if (memberships.length !== 1) return response.status(403).json({ error: "The selected workspace is not available to this account." });
     const scopeId = memberships[0].scope_id;
     const role = memberships[0].role;
     if (!["owner","sales","accounts"].includes(role)) return response.status(403).json({ error: "Your workspace role cannot create this record." });
