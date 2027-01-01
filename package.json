@@ -11,7 +11,8 @@
   "dependencies": {
     "@neon/auth": "latest",
     "react": "latest",
-    "react-dom": "latest"
+    "react-dom": "latest",
+    "@neondatabase/serverless": "latest"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "latest",
