@@ -15,7 +15,7 @@ export default async function handler(req:any,res:any){
   const sql=neon(databaseUrl),m=await sql`SELECT organisation_id,role FROM public.memberships WHERE auth_user_id=${userId} LIMIT 2`;
   if(m.length!==1)return res.status(m.length?409:403).json({error:m.length?"Select a workspace before continuing.":"Workspace membership required."});
   if(!["owner","sales"].includes(m[0].role))return res.status(403).json({error:"Your role cannot confirm sales orders."});
-  const rows=await sql`UPDATE public.sales_orders SET status='confirmed' WHERE id=${id} AND organisation_id=${m[0].organisation_id} AND status='draft' RETURNING id,order_number,status,total`;
+  const rows=await sql`UPDATE public.sales_orders SET status='confirmed' WHERE id=${id} AND organisation_id=${m[0].organisation_id} AND status='draft' AND EXISTS(SELECT 1 FROM public.order_lines l WHERE l.order_id=sales_orders.id) RETURNING id,order_number,status,total`;
   if(!rows.length)return res.status(409).json({error:"Order not found in this workspace or it is no longer a draft."});
   return res.status(200).json({order:rows[0]});
  }catch{return res.status(503).json({error:"Sales order could not be confirmed. Please try again."});}
