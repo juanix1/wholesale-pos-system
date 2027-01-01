@@ -11,7 +11,7 @@ test("every protected API requires and verifies the selected workspace", async (
   assert.ok(protectedRoutes.length > 0, "protected API routes should be present");
   for (const route of protectedRoutes) {
     const source = await readFile(new URL(route.name, apiDir), "utf8");
-    const handlerParam = source.match(/function handler\((req|request):any,res:any\)/)?.[1];
+    const handlerParam = source.match(/function handler\((\w+):\s*any,\s*\w+:\s*any\)/)?.[1];
     assert.ok(handlerParam, `${route.name} must declare a request handler parameter`);
     assert.ok(source.includes(`${handlerParam}.headers["x-workspace-id"]`), `${route.name} must read the selected workspace from its handler request`);
     assert.match(source, /selectedWorkspaceId/, `${route.name} must validate the selected workspace`);
