@@ -13,7 +13,7 @@ export default async function handler(req:any,res:any){
  try{const v=await jwtVerify(token,jwks,{issuer});if(typeof v.payload.sub!=="string"||!v.payload.sub)throw new Error();userId=v.payload.sub;}catch{return res.status(401).json({error:"Session is invalid or expired."});}
  const body=req.body&&typeof req.body==="object"?req.body:{};
  try{
-  const selectedWorkspaceId=typeof request.headers["x-workspace-id"]==="string"?request.headers["x-workspace-id"]:"";if(!selectedWorkspaceId)return res.status(400).json({error:"Select an active workspace."});
+  const selectedWorkspaceId=typeof req.headers["x-workspace-id"]==="string"?req.headers["x-workspace-id"]:"";if(!selectedWorkspaceId)return res.status(400).json({error:"Select an active workspace."});
   const sql=neon(databaseUrl);
   const memberships=await sql`SELECT organisation_id AS scope_id, role FROM public.memberships WHERE auth_user_id=${userId} AND organisation_id=${selectedWorkspaceId} LIMIT 2`;
   if(memberships.length!==1)return res.status(memberships.length?409:403).json({error:memberships.length?"Select a workspace before continuing.":"Workspace membership required."});
