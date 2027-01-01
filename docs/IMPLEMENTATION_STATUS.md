@@ -62,3 +62,9 @@ Order pricing is now resolved on the server from active customer-specific or gen
 
 ## Latest development build verification (1 January 2027)
 - After dispatch safeguards, `npm install --no-audit --no-fund` and `npm run build` passed in a Node 22 sandbox. This confirms frontend compilation and bundling only.
+
+
+## Organisation membership safety audit (1 January 2027)
+- The operational record-creation endpoint now rejects ambiguous multi-organisation membership with HTTP 409 rather than silently choosing the first membership.
+- Protected operational endpoints were reviewed for first-membership selection. The remaining `LIMIT 1` uses are limited to the workspace-creation existence guard and the `/api/me` membership-list response; neither is used to select an organisation for a business operation.
+- Users with multiple memberships still need an explicit workspace selector before using tenant-scoped operations. The APIs fail closed until that selector is implemented.
