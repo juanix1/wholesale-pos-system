@@ -12,7 +12,8 @@
     "@neon/auth": "latest",
     "react": "latest",
     "react-dom": "latest",
-    "@neondatabase/serverless": "latest"
+    "@neondatabase/serverless": "latest",
+    "jose": "^6.1.0"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "latest",
