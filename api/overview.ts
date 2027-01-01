@@ -34,7 +34,12 @@ export default async function handler(request: any, response: any) {
       sql`SELECT COUNT(*) FILTER (WHERE created_at >= date_trunc('day', now()))::int AS today_count, COUNT(*) FILTER (WHERE status IN ('confirmed','partially_delivered'))::int AS to_fulfil, COALESCE(SUM(total) FILTER (WHERE status IN ('confirmed','partially_delivered')),0)::text AS pipeline FROM public.sales_orders WHERE organisation_id = ${scopeId}`,
       sql`SELECT s.order_number, c.name AS customer, s.total::text AS total, s.status FROM public.sales_orders s JOIN public.customers c ON c.id = s.customer_id WHERE s.organisation_id = ${scopeId} ORDER BY s.created_at DESC LIMIT 6`
     ]);
-    return response.status(200).json({ metrics: [["Active customers", String(customers[0].total), "Trade accounts"], ["Orders today", String(orders[0].today_count), "New sales orders"], ["Awaiting fulfilment", String(orders[0].to_fulfil), "KES "+Number(orders[0].pipeline).toLocaleString("en-KE")+" in order value"]], records: recent.map((r:any)=>[r.order_number, r.customer, "KES "+Number(r.total).toLocaleString("en-KE"), r.status]) });
+        const options = await Promise.all([
+      sql`SELECT id, name, phone FROM public.customers WHERE organisation_id = ${scopeId} ORDER BY name LIMIT 200`,
+      sql`SELECT id, name, code FROM public.warehouses WHERE organisation_id = ${scopeId} ORDER BY name LIMIT 100`,
+      sql`SELECT id, sku, name, selling_price FROM public.products WHERE organisation_id = ${scopeId} ORDER BY name LIMIT 200`
+    ]);
+    return response.status(200).json({ metrics: [["Active customers", String(customers[0].total), "Trade accounts"], ["Orders today", String(orders[0].today_count), "New sales orders"], ["Awaiting fulfilment", String(orders[0].to_fulfil), "KES "+Number(orders[0].pipeline).toLocaleString("en-KE")+" in order value"]], records: recent.map((r:any)=>[r.order_number, r.customer, "KES "+Number(r.total).toLocaleString("en-KE"), r.status]) , customers: options[0], warehouses: options[1], products: options[2]});
   } catch {
     return response.status(503).json({ error: "Workspace overview could not be loaded." });
   }
