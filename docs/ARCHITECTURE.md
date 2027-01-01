@@ -1,0 +1,24 @@
+# Wholesale POS — Technical Architecture
+
+## Architecture decision
+Standalone React + Vite + TypeScript application with Supabase Auth/PostgreSQL and server-side Edge Functions. Use independent Supabase and Vercel projects.
+
+## Application modules
+Catalogue and units; customer accounts and price lists; quotations and orders; invoicing and delivery; purchasing and receiving; inventory; credit and collections; reporting.
+
+## Core data domains
+Organisations, memberships/roles, warehouses, products, units, unit_conversions, customers, customer_price_lists, price_rules, suppliers, quotations, sales_orders, order_lines, invoices, delivery_notes, purchase_orders, goods_receipts, inventory_movements, credit_limits, payments, allocations, and audit_events.
+
+## Key rules
+- Store a canonical base unit per product and validate all conversions.
+- Resolve prices through explicit priority: customer-specific, quantity tier, then default; record the applied price on each order line.
+- Credit limits and overrides require permissions and audit events.
+- Partial fulfilments and returns must be represented explicitly.
+- Invoice/payment allocations must be traceable; never silently overwrite balances.
+- Use exact decimal or integer-minor-unit money values and tenant-scoped RLS.
+
+## Integrations
+Barcode scanning and printable invoices/delivery notes first. Accounting and M-Pesa integrations remain optional adapters.
+
+## Quality gates
+Test unit conversions, price boundaries, partial deliveries, returns, credit overrides, payment allocation, and stock valuation.
