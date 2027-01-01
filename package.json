@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
-    "preview": "vite preview --host 0.0.0.0"
+    "preview": "vite preview --host 0.0.0.0",
+    "test:security": "node --test tests/workspace-security.test.mjs"
   },
   "dependencies": {
     "@neon/auth": "latest",
