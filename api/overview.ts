@@ -26,8 +26,8 @@ export default async function handler(request: any, response: any) {
   }
   try {
     const sql = neon(databaseUrl);
-    const memberships = await sql`SELECT organisation_id AS scope_id FROM public.memberships WHERE auth_user_id = ${userId} ORDER BY id LIMIT 1`;
-    if (!memberships.length) return response.status(403).json({ error: "Workspace membership required." });
+    const memberships = await sql`SELECT organisation_id AS scope_id FROM public.memberships WHERE auth_user_id = ${userId} LIMIT 2`;
+    if (memberships.length !== 1) return response.status(memberships.length ? 409 : 403).json({ error: memberships.length ? "Select an organisation before viewing trade data." : "Workspace membership required." });
     const scopeId = memberships[0].scope_id;
     const [customers, orders, recent] = await Promise.all([
       sql`SELECT COUNT(*)::int AS total FROM public.customers WHERE organisation_id = ${scopeId} AND is_active = true`,
