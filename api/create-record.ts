@@ -34,8 +34,8 @@ export default async function handler(request: any, response: any) {
   const body = request.body && typeof request.body === "object" ? request.body : {};
   try {
     const sql = neon(databaseUrl);
-    const memberships = await sql`SELECT organisation_id AS scope_id, role FROM public.memberships WHERE auth_user_id = ${userId} ORDER BY id LIMIT 1`;
-    if (!memberships.length) return response.status(403).json({ error: "Workspace membership required." });
+    const memberships = await sql`SELECT organisation_id AS scope_id, role FROM public.memberships WHERE auth_user_id = ${userId} ORDER BY id LIMIT 2`;
+    if (memberships.length !== 1) return response.status(memberships.length ? 409 : 403).json({ error: memberships.length ? "Select a single workspace before creating records." : "Workspace membership required." });
     const scopeId = memberships[0].scope_id;
     const role = memberships[0].role;
     if (!["owner","sales","accounts"].includes(role)) return response.status(403).json({ error: "Your workspace role cannot create this record." });
