@@ -14,8 +14,8 @@ export default async function handler(req:any,res:any){
  const body=req.body&&typeof req.body==="object"?req.body:{};
  try{
   const sql=neon(databaseUrl);
-  const memberships=await sql`SELECT organisation_id AS scope_id, role FROM public.memberships WHERE auth_user_id=${userId} ORDER BY id LIMIT 1`;
-  if(!memberships.length)return res.status(403).json({error:"Workspace membership required."});
+  const memberships=await sql`SELECT organisation_id AS scope_id, role FROM public.memberships WHERE auth_user_id=${userId} LIMIT 2`;
+  if(memberships.length!==1)return res.status(memberships.length?409:403).json({error:memberships.length?"Select a workspace before continuing.":"Workspace membership required."});
   if(!["owner","sales"].includes(memberships[0].role))return res.status(403).json({error:"Your workspace role cannot perform this operation."});
   const scopeId=memberships[0].scope_id;
   
