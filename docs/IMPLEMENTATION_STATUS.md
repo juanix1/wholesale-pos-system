@@ -30,3 +30,8 @@ The form and API are committed to the development branch. The current deployment
 ## Additional safeguards
 
 Order pricing is now resolved on the server from active customer-specific or general `price_rules`, and the submitted unit must match the product's `base_unit`. The browser cannot choose or override the order price.
+
+
+## Warehouse receiving
+
+`POST /api/receive-stock` records positive receipt movements after checking that the product and warehouse belong to the signed-in organisation. Owners and storekeepers may receive stock. Reservation, picking, dispatch and delivery confirmation remain outstanding; the endpoint is not yet connected to a receiving UI or browser-tested.
