@@ -21,3 +21,16 @@ test("every protected API verifies identity and the selected workspace", async (
     assert.match(source, /(?:memberships|\bm|membership)\.length\s*!==\s*1/, `${route.name} must fail closed unless exactly one membership matches`);
   }
 });
+
+test("protected interface requests carry the active workspace", async () => {
+  const app = await readFile(new URL("../src/App.tsx", import.meta.url), "utf8");
+  const lines = app.split("\n");
+  const protectedFetchLines = lines.filter(line =>
+    line.includes("fetch(") &&
+    /\/api\/(?!me(?:["?])|create-workspace|health|public-menu|submit-qr-order)/.test(line)
+  );
+  assert.ok(protectedFetchLines.length > 0, "protected interface requests should be present");
+  for (const line of protectedFetchLines) {
+    assert.match(line, /x-workspace-id/, `protected fetch must include the active workspace: ${line.slice(0, 140)}`);
+  }
+});
