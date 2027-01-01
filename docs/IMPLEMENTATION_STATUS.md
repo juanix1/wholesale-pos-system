@@ -26,3 +26,7 @@ The new endpoint is committed on the development branch. It has not yet been dep
 The dashboard now includes a draft sales-order form using live customer, warehouse and product options. The server selects customer-specific or general price rules; the browser cannot set the sale price.
 
 The form and API are committed to the development branch. The current deployment quota still prevents a fresh preview build, so this interface change has not yet been browser-tested.
+
+## Additional safeguards
+
+Order pricing is now resolved on the server from active customer-specific or general `price_rules`, and the submitted unit must match the product's `base_unit`. The browser cannot choose or override the order price.
