@@ -8,7 +8,7 @@ export default function App(){
  const [workspaceMessage,setWorkspaceMessage]=useState("Checking your workspace access…");
  const [workspaceName,setWorkspaceName]=useState("");
  const [workspaceBusy,setWorkspaceBusy]=useState(false);
- const [overview,setOverview]=useState<{metrics:string[][];records:string[][]}|null>(null);
+ const [overview,setOverview]=useState<{metrics:string[][];records:string[][];customers?:{id:string;name:string;phone:string|null}[];warehouses?:{id:string;name:string;code:string}[];products?:{id:string;sku:string;name:string;sell_price?:string|number;selling_price?:string|number}[]}|null>(null);
  const [overviewStatus,setOverviewStatus]=useState<"loading"|"ready"|"error">("loading");
  const [createBusy,setCreateBusy]=useState(false);
  const [createMessage,setCreateMessage]=useState("");
@@ -44,7 +44,7 @@ export default function App(){
     const result=await fetch("/api/overview",{headers:{Authorization:"Bearer "+token}});
     const body=await result.json();
     if(!result.ok)throw new Error(body.error||"Live workspace data is unavailable.");
-    if(!cancelled){setOverview({metrics:Array.isArray(body.metrics)?body.metrics:[],records:Array.isArray(body.records)?body.records:[]});setOverviewStatus("ready");}
+    if(!cancelled){setOverview({metrics:Array.isArray(body.metrics)?body.metrics:[],records:Array.isArray(body.records)?body.records:[],customers:Array.isArray(body.customers)?body.customers:[],warehouses:Array.isArray(body.warehouses)?body.warehouses:[],products:Array.isArray(body.products)?body.products:[]});setOverviewStatus("ready");}
    }catch{
     if(!cancelled){setOverview(null);setOverviewStatus("error");}
    }
@@ -69,7 +69,7 @@ export default function App(){
    try{
     const freshToken=await authClient.token();
     const refreshed=await fetch("/api/overview",{headers:{Authorization:"Bearer "+freshToken.data?.token}});
-    if(refreshed.ok){const data=await refreshed.json();setOverview({metrics:Array.isArray(data.metrics)?data.metrics:[],records:Array.isArray(data.records)?data.records:[]});setOverviewStatus("ready");}
+    if(refreshed.ok){const data=await refreshed.json();setOverview({metrics:Array.isArray(data.metrics)?data.metrics:[],records:Array.isArray(data.records)?data.records:[],customers:Array.isArray(data.customers)?data.customers:[],warehouses:Array.isArray(data.warehouses)?data.warehouses:[],products:Array.isArray(data.products)?data.products:[]});setOverviewStatus("ready");}
    }catch{}
   }catch(error){setCreateMessage(error instanceof Error?error.message:"The record could not be saved.");}
   finally{setCreateBusy(false);}
