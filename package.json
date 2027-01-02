@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "vite build",
+    "build": "npm run test:security && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test:security": "node --test tests/workspace-security.test.mjs",
     "prebuild": "npm run test:security"
