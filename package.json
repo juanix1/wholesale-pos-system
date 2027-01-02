@@ -7,7 +7,8 @@
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "test:security": "node --test tests/workspace-security.test.mjs"
+    "test:security": "node --test tests/workspace-security.test.mjs",
+    "prebuild": "npm run test:security"
   },
   "dependencies": {
     "@neon/auth": "latest",
@@ -21,6 +22,7 @@
     "vite": "latest",
     "typescript": "latest",
     "@types/react": "latest",
-    "@types/react-dom": "latest"
+    "@types/react-dom": "latest",
+    "@types/node": "^22.15.30"
   }
 }
