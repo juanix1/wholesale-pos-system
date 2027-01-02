@@ -38,9 +38,9 @@ test("protected interface requests carry the active workspace", async () => {
 
 test("multiple memberships require an explicit active workspace selection", async () => {
   const app = await readFile(new URL("../src/App.tsx", import.meta.url), "utf8");
-  assert.match(app, /localStorage\\.getItem\\("active-workspace"\\)/, "the selected workspace should persist across sessions");
-  assert.match(app, /available\\.length===1\\?available\\[0\\]\\.scope_id:""/, "multiple memberships must not silently select the first workspace");
-  assert.match(app, /workspaces\\.length>1/, "users with multiple workspaces must see the selector");
-  assert.match(app, /function selectWorkspace\\(id:string\\)/, "workspace changes must go through the selection handler");
-  assert.match(app, /onChange=\\{e=>selectWorkspace\\(e\\.target\\.value\\)\\}/, "the selector must update the active workspace");
+  assert.ok(app.includes('localStorage.getItem("active-workspace")'), "the selected workspace should persist across sessions");
+  assert.ok(app.includes('available.length===1?available[0].scope_id:""'), "multiple memberships must not silently select the first workspace");
+  assert.ok(app.includes("workspaces.length>1"), "users with multiple workspaces must see the selector");
+  assert.ok(app.includes("function selectWorkspace(id:string)"), "workspace changes must go through the selection handler");
+  assert.ok(app.includes("onChange={e=>selectWorkspace(e.target.value)}"), "the selector must update the active workspace");
 });
